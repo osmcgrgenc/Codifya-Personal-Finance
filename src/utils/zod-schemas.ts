@@ -50,13 +50,29 @@ export const transactionSchema = z.object({
 export const updateTransactionSchema = transactionSchema.partial();
 
 export const reminderSchema = z.object({
-  title: z.string().min(1, { message: 'Başlık gereklidir.' }),
+  title: z.string()
+    .min(1, { message: 'Başlık gereklidir.' })
+    .max(100, { message: 'Başlık en fazla 100 karakter olabilir.' })
+    .regex(/^[a-zA-ZğüşıöçĞÜŞİÖÇ0-9\s\-_.,!?]+$/, { 
+      message: 'Başlık sadece harf, rakam, boşluk ve temel noktalama işaretleri içerebilir.' 
+    }),
   type: z.enum(['subscription', 'salary', 'bill'], {
     message: 'Geçerli bir hatırlatma türü seçiniz.',
   }),
-  amount: z.number().min(0, { message: 'Tutar 0 veya daha büyük olmalıdır.' }),
-  due_date: z.string().min(1, { message: 'Vade tarihi gereklidir.' }),
+  amount: z.number()
+    .min(0, { message: 'Tutar 0 veya daha büyük olmalıdır.' })
+    .max(999999999, { message: 'Tutar çok yüksek.' })
+    .refine((val) => Number.isFinite(val), { message: 'Geçerli bir tutar giriniz.' }),
+  due_date: z.string()
+    .min(1, { message: 'Vade tarihi gereklidir.' })
+    .refine((date) => {
+      const parsedDate = new Date(date);
+      return !isNaN(parsedDate.getTime());
+    }, { message: 'Geçerli bir tarih formatı giriniz.' }),
   recurring: z.boolean(),
+  user_id: z.string().min(1, { message: 'Kullanıcı ID gereklidir.' }),
 });
 
-export const updateReminderSchema = reminderSchema.partial();
+export const createReminderSchema = reminderSchema;
+
+export const updateReminderSchema = reminderSchema.partial().omit({ user_id: true });

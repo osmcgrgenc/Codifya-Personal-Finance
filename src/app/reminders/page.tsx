@@ -1,7 +1,7 @@
 import { getSession } from "@/lib/auth";
 import { redirect } from "next/navigation";
 import { MainLayout } from "@/components/layout/MainLayout";
-import { getSupabaseServerClient } from "@/lib/supabase-server";
+import { ReminderService } from "@/services/reminderService";
 import { Reminder } from "@/types/reminder";
 import Link from "next/link";
 
@@ -11,12 +11,7 @@ export default async function RemindersPage() {
     redirect("/auth/login");
   }
 
-  const supabase = await getSupabaseServerClient();
-  const { data: reminders } = await supabase
-    .from("reminders")
-    .select("*")
-    .eq("user_id", session.user.id)
-    .order("due_date", { ascending: true });
+  const reminders = await ReminderService.getUserReminders(session.user.id);
 
   const typeLabels = {
     subscription: "Abonelik",
@@ -80,4 +75,4 @@ export default async function RemindersPage() {
       </div>
     </MainLayout>
   );
-} 
+}

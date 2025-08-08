@@ -12,8 +12,9 @@ export default async function AccountsPage() {
   }
 
   try {
+    console.log(session.user.id);
     const accounts = await AccountService.getUserAccounts(session.user.id);
-
+    console.log({accounts})
     return (
       <MainLayout>
         <div className="space-y-6">

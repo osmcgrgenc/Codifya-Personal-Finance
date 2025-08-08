@@ -6,10 +6,11 @@ import { ReminderForm } from "@/components/forms/ReminderForm";
 import Link from "next/link";
 
 interface ReminderEditPageProps {
-  params: { id: string };
+  params: Promise<{ id: string }>;
 }
 
 export default async function ReminderEditPage({ params }: ReminderEditPageProps) {
+  const { id } = await params;
   const session = await getSession();
   if (!session) {
     redirect("/auth/login");
@@ -19,7 +20,7 @@ export default async function ReminderEditPage({ params }: ReminderEditPageProps
   const { data: reminder } = await supabase
     .from("reminders")
     .select("*")
-    .eq("id", params.id)
+    .eq("id", id)
     .eq("user_id", session.user.id)
     .single();
 
@@ -43,4 +44,4 @@ export default async function ReminderEditPage({ params }: ReminderEditPageProps
       </div>
     </MainLayout>
   );
-} 
+}

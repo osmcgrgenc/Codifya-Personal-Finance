@@ -15,7 +15,7 @@ export class AccountService {
       .select('*')
       .eq('user_id', userId)
       .order('created_at', { ascending: false });
-
+    console.log({data,userId});
     if (error) {
       throw new Error(`Failed to fetch accounts: ${error.message}`);
     }

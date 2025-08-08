@@ -6,10 +6,11 @@ import { TransactionForm } from "@/components/forms/TransactionForm";
 import Link from "next/link";
 
 interface TransactionEditPageProps {
-  params: { id: string };
+  params: Promise<{ id: string }>;
 }
 
 export default async function TransactionEditPage({ params }: TransactionEditPageProps) {
+  const { id } = await params;
   const session = await getSession();
   if (!session) {
     redirect("/auth/login");
@@ -19,7 +20,7 @@ export default async function TransactionEditPage({ params }: TransactionEditPag
   const { data: transaction } = await supabase
     .from("transactions")
     .select("*")
-    .eq("id", params.id)
+    .eq("id", id)
     .eq("user_id", session.user.id)
     .single();
 
@@ -43,4 +44,4 @@ export default async function TransactionEditPage({ params }: TransactionEditPag
       </div>
     </MainLayout>
   );
-} 
+}

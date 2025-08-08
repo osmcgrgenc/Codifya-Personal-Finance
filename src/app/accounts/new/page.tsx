@@ -1,12 +1,12 @@
-import { getSession } from "@/lib/auth";
+import { getUser } from "@/lib/auth";
 import { redirect } from "next/navigation";
 import { MainLayout } from "@/components/layout/MainLayout";
 import { AccountForm } from "@/components/forms/AccountForm";
 import Link from "next/link";
 
 export default async function NewAccountPage() {
-  const session = await getSession();
-  if (!session) {
+  const user = await getUser();
+  if (!user) {
     redirect("/auth/login");
   }
 
@@ -26,4 +26,4 @@ export default async function NewAccountPage() {
       </div>
     </MainLayout>
   );
-} 
+}

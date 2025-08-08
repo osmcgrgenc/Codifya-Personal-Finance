@@ -9,6 +9,8 @@ CREATE TABLE IF NOT EXISTS public.accounts (
     name VARCHAR(255) NOT NULL,
     type VARCHAR(50) NOT NULL CHECK (type IN ('wallet', 'bank', 'credit_card', 'multinet')),
     balance DECIMAL(15,2) DEFAULT 0.00 NOT NULL,
+    currency VARCHAR(3) DEFAULT 'TRY',
+    description TEXT,
     user_id UUID NOT NULL REFERENCES auth.users(id) ON DELETE CASCADE,
     created_at TIMESTAMP WITH TIME ZONE DEFAULT NOW(),
     updated_at TIMESTAMP WITH TIME ZONE DEFAULT NOW()
@@ -20,6 +22,7 @@ CREATE TABLE IF NOT EXISTS public.transactions (
     type VARCHAR(50) NOT NULL CHECK (type IN ('income', 'expense', 'transfer', 'salary')),
     amount DECIMAL(15,2) NOT NULL,
     description TEXT,
+    category VARCHAR(100),
     date DATE NOT NULL,
     account_id UUID NOT NULL REFERENCES public.accounts(id) ON DELETE CASCADE,
     user_id UUID NOT NULL REFERENCES auth.users(id) ON DELETE CASCADE,
@@ -35,6 +38,7 @@ CREATE TABLE IF NOT EXISTS public.reminders (
     amount DECIMAL(15,2) DEFAULT 0.00 NOT NULL,
     due_date DATE NOT NULL,
     recurring BOOLEAN DEFAULT false,
+    is_completed BOOLEAN DEFAULT false,
     user_id UUID NOT NULL REFERENCES auth.users(id) ON DELETE CASCADE,
     created_at TIMESTAMP WITH TIME ZONE DEFAULT NOW(),
     updated_at TIMESTAMP WITH TIME ZONE DEFAULT NOW()
@@ -92,10 +96,12 @@ CREATE INDEX IF NOT EXISTS idx_transactions_user_id ON public.transactions(user_
 CREATE INDEX IF NOT EXISTS idx_transactions_account_id ON public.transactions(account_id);
 CREATE INDEX IF NOT EXISTS idx_transactions_date ON public.transactions(date);
 CREATE INDEX IF NOT EXISTS idx_transactions_type ON public.transactions(type);
+CREATE INDEX IF NOT EXISTS idx_transactions_category ON public.transactions(category);
 
 CREATE INDEX IF NOT EXISTS idx_reminders_user_id ON public.reminders(user_id);
 CREATE INDEX IF NOT EXISTS idx_reminders_due_date ON public.reminders(due_date);
 CREATE INDEX IF NOT EXISTS idx_reminders_type ON public.reminders(type);
+CREATE INDEX IF NOT EXISTS idx_reminders_is_completed ON public.reminders(is_completed);
 
 -- Create updated_at trigger function
 CREATE OR REPLACE FUNCTION update_updated_at_column()
@@ -127,4 +133,4 @@ CREATE TRIGGER update_reminders_updated_at BEFORE UPDATE ON public.reminders
 
 -- INSERT INTO public.reminders (title, type, amount, due_date, recurring, user_id) VALUES 
 -- ('Netflix Aboneliği', 'subscription', 29.99, '2024-02-01', true, 'your-user-id-here'),
--- ('Elektrik Faturası', 'bill', 120.00, '2024-01-25', false, 'your-user-id-here'); 
+-- ('Elektrik Faturası', 'bill', 120.00, '2024-01-25', false, 'your-user-id-here');

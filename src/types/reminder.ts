@@ -7,6 +7,7 @@ export interface Reminder {
   amount: number;
   due_date: string;
   recurring: boolean;
+  is_completed: boolean;
   user_id: string;
   created_at: string;
   updated_at: string;
@@ -18,6 +19,7 @@ export interface CreateReminderData {
   amount: number;
   due_date: string;
   recurring: boolean;
+  user_id: string;
 }
 
 export interface UpdateReminderData {
@@ -26,4 +28,5 @@ export interface UpdateReminderData {
   amount?: number;
   due_date?: string;
   recurring?: boolean;
-} 
+  is_completed?: boolean;
+}
