@@ -9,7 +9,7 @@ export async function POST(request: NextRequest) {
       return NextResponse.json({ error: error.message }, { status: 500 });
     }
     return NextResponse.redirect(new URL('/auth/login', request.url));
-  } catch (error) {
+  } catch (_error) {
     return NextResponse.json({ error: 'Çıkış yapılırken hata oluştu.' }, { status: 500 });
   }
 }

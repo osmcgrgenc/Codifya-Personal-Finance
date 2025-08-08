@@ -21,7 +21,6 @@ export function TransactionForm({ transaction, onSuccess }: TransactionFormProps
     register,
     handleSubmit,
     formState: { errors, isSubmitting },
-    setError,
     reset,
   } = useForm<TransactionFormValues>({
     resolver: zodResolver(transactionSchema),
