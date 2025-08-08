@@ -10,6 +10,6 @@ export async function POST(request: NextRequest) {
     }
     return NextResponse.redirect(new URL('/auth/login', request.url));
   } catch (_error) {
-    return NextResponse.json({ error: 'Çıkış yapılırken hata oluştu.' }, { status: 500 });
+    return NextResponse.json({ error: 'Çıkış yapılırken hata oluştu.', errorMessage: _error }, { status: 500 });
   }
 }

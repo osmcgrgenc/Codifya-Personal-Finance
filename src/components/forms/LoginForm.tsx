@@ -35,8 +35,9 @@ export function LoginForm() {
       setServerError(error.message);
       setError("email", { message: "" });
       setError("password", { message: "" });
+    } else {
+      router.push("/dashboard");
     }
-    router.push("/dashboard");
   };
 
   return (
