@@ -1,102 +1,111 @@
-import Image from "next/image";
+import Link from "next/link";
+import { getSession } from "@/lib/auth";
+import { redirect } from "next/navigation";
 
-export default function Home() {
+export default async function HomePage() {
+  const session = await getSession();
+  
+  // If user is logged in, redirect to dashboard
+  if (session) {
+    redirect("/dashboard");
+  }
+
   return (
-    <div className="font-sans grid grid-rows-[20px_1fr_20px] items-center justify-items-center min-h-screen p-8 pb-20 gap-16 sm:p-20">
-      <main className="flex flex-col gap-[32px] row-start-2 items-center sm:items-start">
-        <Image
-          className="dark:invert"
-          src="/next.svg"
-          alt="Next.js logo"
-          width={180}
-          height={38}
-          priority
-        />
-        <ol className="font-mono list-inside list-decimal text-sm/6 text-center sm:text-left">
-          <li className="mb-2 tracking-[-.01em]">
-            Get started by editing{" "}
-            <code className="bg-black/[.05] dark:bg-white/[.06] font-mono font-semibold px-1 py-0.5 rounded">
-              src/app/page.tsx
-            </code>
-            .
-          </li>
-          <li className="tracking-[-.01em]">
-            Save and see your changes instantly.
-          </li>
-        </ol>
-
-        <div className="flex gap-4 items-center flex-col sm:flex-row">
-          <a
-            className="rounded-full border border-solid border-transparent transition-colors flex items-center justify-center bg-foreground text-background gap-2 hover:bg-[#383838] dark:hover:bg-[#ccc] font-medium text-sm sm:text-base h-10 sm:h-12 px-4 sm:px-5 sm:w-auto"
-            href="https://vercel.com/new?utm_source=create-next-app&utm_medium=appdir-template-tw&utm_campaign=create-next-app"
-            target="_blank"
-            rel="noopener noreferrer"
-          >
-            <Image
-              className="dark:invert"
-              src="/vercel.svg"
-              alt="Vercel logomark"
-              width={20}
-              height={20}
-            />
-            Deploy now
-          </a>
-          <a
-            className="rounded-full border border-solid border-black/[.08] dark:border-white/[.145] transition-colors flex items-center justify-center hover:bg-[#f2f2f2] dark:hover:bg-[#1a1a1a] hover:border-transparent font-medium text-sm sm:text-base h-10 sm:h-12 px-4 sm:px-5 w-full sm:w-auto md:w-[158px]"
-            href="https://nextjs.org/docs?utm_source=create-next-app&utm_medium=appdir-template-tw&utm_campaign=create-next-app"
-            target="_blank"
-            rel="noopener noreferrer"
-          >
-            Read our docs
-          </a>
+    <div className="min-h-screen bg-gradient-to-br from-blue-50 to-indigo-100 dark:from-gray-900 dark:to-gray-800">
+      {/* Navigation */}
+      <nav className="container mx-auto px-4 py-6">
+        <div className="flex justify-between items-center">
+          <div className="text-2xl font-bold text-gray-900 dark:text-white">
+            Codifya Finans
+          </div>
+          <div className="flex gap-4">
+            <Link href="/auth/login" className="btn btn-outline">
+              Giriş Yap
+            </Link>
+            <Link href="/auth/register" className="btn btn-primary">
+              Kayıt Ol
+            </Link>
+          </div>
         </div>
-      </main>
-      <footer className="row-start-3 flex gap-[24px] flex-wrap items-center justify-center">
-        <a
-          className="flex items-center gap-2 hover:underline hover:underline-offset-4"
-          href="https://nextjs.org/learn?utm_source=create-next-app&utm_medium=appdir-template-tw&utm_campaign=create-next-app"
-          target="_blank"
-          rel="noopener noreferrer"
-        >
-          <Image
-            aria-hidden
-            src="/file.svg"
-            alt="File icon"
-            width={16}
-            height={16}
-          />
-          Learn
-        </a>
-        <a
-          className="flex items-center gap-2 hover:underline hover:underline-offset-4"
-          href="https://vercel.com/templates?framework=next.js&utm_source=create-next-app&utm_medium=appdir-template-tw&utm_campaign=create-next-app"
-          target="_blank"
-          rel="noopener noreferrer"
-        >
-          <Image
-            aria-hidden
-            src="/window.svg"
-            alt="Window icon"
-            width={16}
-            height={16}
-          />
-          Examples
-        </a>
-        <a
-          className="flex items-center gap-2 hover:underline hover:underline-offset-4"
-          href="https://nextjs.org?utm_source=create-next-app&utm_medium=appdir-template-tw&utm_campaign=create-next-app"
-          target="_blank"
-          rel="noopener noreferrer"
-        >
-          <Image
-            aria-hidden
-            src="/globe.svg"
-            alt="Globe icon"
-            width={16}
-            height={16}
-          />
-          Go to nextjs.org →
-        </a>
+      </nav>
+
+      {/* Hero Section */}
+      <section className="container mx-auto px-4 py-20 text-center">
+        <h1 className="text-5xl md:text-6xl font-bold text-gray-900 dark:text-white mb-6">
+          Hayatını Finansal Olarak
+          <span className="text-blue-600 dark:text-blue-400"> Organize Et</span>
+        </h1>
+        <p className="text-xl text-gray-600 dark:text-gray-300 mb-8 max-w-2xl mx-auto">
+          Tüm hesaplarını, işlemlerini ve hatırlatmalarını tek bir yerden yönet. 
+          Finansal hedeflerine ulaşmak için ihtiyacın olan her şey burada.
+        </p>
+        <div className="flex flex-col sm:flex-row gap-4 justify-center">
+          <Link href="/auth/register" className="btn btn-primary btn-lg">
+            Hemen Başla
+          </Link>
+          <Link href="/auth/login" className="btn btn-outline btn-lg">
+            Zaten Hesabım Var
+          </Link>
+        </div>
+      </section>
+
+      {/* Features Section */}
+      <section className="container mx-auto px-4 py-20">
+        <h2 className="text-3xl font-bold text-center text-gray-900 dark:text-white mb-12">
+          Neden Codifya Finans?
+        </h2>
+        <div className="grid grid-cols-1 md:grid-cols-3 gap-8">
+          <div className="bg-white dark:bg-gray-800 rounded-lg p-6 shadow-lg">
+            <div className="text-3xl mb-4">💰</div>
+            <h3 className="text-xl font-semibold mb-3 text-gray-900 dark:text-white">
+              Tüm Hesaplarını Tek Ekranda Yönet
+            </h3>
+            <p className="text-gray-600 dark:text-gray-300">
+              Cüzdan, banka, kredi kartı ve multinet hesaplarını tek yerden takip et.
+            </p>
+          </div>
+          <div className="bg-white dark:bg-gray-800 rounded-lg p-6 shadow-lg">
+            <div className="text-3xl mb-4">⏰</div>
+            <h3 className="text-xl font-semibold mb-3 text-gray-900 dark:text-white">
+              Hatırlatmaları Kaçırma
+            </h3>
+            <p className="text-gray-600 dark:text-gray-300">
+              Abonelik, fatura ve maaş ödemelerini zamanında yap.
+            </p>
+          </div>
+          <div className="bg-white dark:bg-gray-800 rounded-lg p-6 shadow-lg">
+            <div className="text-3xl mb-4">📊</div>
+            <h3 className="text-xl font-semibold mb-3 text-gray-900 dark:text-white">
+              Kolay Gelir/Gider Takibi
+            </h3>
+            <p className="text-gray-600 dark:text-gray-300">
+              Gelir ve giderlerini kategorize et, finansal durumunu analiz et.
+            </p>
+          </div>
+        </div>
+      </section>
+
+      {/* CTA Section */}
+      <section className="container mx-auto px-4 py-20 text-center">
+        <div className="bg-white dark:bg-gray-800 rounded-lg p-8 shadow-lg">
+          <h2 className="text-3xl font-bold text-gray-900 dark:text-white mb-4">
+            Finansal Özgürlüğüne Giden Yol
+          </h2>
+          <p className="text-lg text-gray-600 dark:text-gray-300 mb-6">
+            Hemen ücretsiz hesap oluştur ve finansal hedeflerine ulaşmaya başla.
+          </p>
+          <Link href="/auth/register" className="btn btn-primary btn-lg">
+            Ücretsiz Başla
+          </Link>
+        </div>
+      </section>
+
+      {/* Footer */}
+      <footer className="container mx-auto px-4 py-8 text-center text-gray-600 dark:text-gray-400">
+        <p>© 2024 Codifya Finans. Tüm hakları saklıdır.</p>
+        <p className="text-sm mt-2">
+          🔒 Verileriniz güvende, 2FA yakında!
+        </p>
       </footer>
     </div>
   );
