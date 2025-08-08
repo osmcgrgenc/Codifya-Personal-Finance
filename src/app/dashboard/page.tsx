@@ -1,7 +1,9 @@
 import { getSession } from "@/lib/auth";
 import { redirect } from "next/navigation";
 import { MainLayout } from "@/components/layout/MainLayout";
-import { getSupabaseServerClient } from "@/lib/supabase-server";
+import { AccountService } from "@/services/accountService";
+import { TransactionService } from "@/services/transactionService";
+import { ReminderService } from "@/services/reminderService";
 import Link from "next/link";
 
 export default async function DashboardPage() {
@@ -10,56 +12,22 @@ export default async function DashboardPage() {
     redirect("/auth/login");
   }
 
-  const supabase = await getSupabaseServerClient();
+  try {
+    // Use services instead of direct Supabase calls (Dependency Inversion Principle)
+    const [accounts, recentTransactions, upcomingReminders, monthlyTransactions] = await Promise.all([
+      AccountService.getUserAccounts(session.user.id),
+      TransactionService.getRecentTransactions(session.user.id, 5),
+      ReminderService.getUpcomingReminders(session.user.id, 5),
+      TransactionService.getCurrentMonthTransactions(session.user.id)
+    ]);
 
-  // Fetch data from Supabase
-  const { data: accounts } = await supabase
-    .from("accounts")
-    .select("*")
-    .eq("user_id", session.user.id);
+    // Calculate metrics using service methods
+     const totalBalance = AccountService.calculateTotalBalance(accounts);
+      const totalDebt = AccountService.calculateTotalDebt(accounts);
+      const thisMonthExpenses = TransactionService.calculateMonthlyExpenses(monthlyTransactions);
+      const thisMonthIncome = TransactionService.calculateMonthlyIncome(monthlyTransactions);
 
-  const { data: recentTransactions } = await supabase
-    .from("transactions")
-    .select("*")
-    .eq("user_id", session.user.id)
-    .order("created_at", { ascending: false })
-    .limit(5);
-
-  const { data: upcomingReminders } = await supabase
-    .from("reminders")
-    .select("*")
-    .eq("user_id", session.user.id)
-    .gte("due_date", new Date().toISOString().split("T")[0])
-    .order("due_date", { ascending: true })
-    .limit(5);
-
-  // Get current month's start and end dates
-  const now = new Date();
-  const currentMonthStart = new Date(now.getFullYear(), now.getMonth(), 1).toISOString().split("T")[0];
-  const currentMonthEnd = new Date(now.getFullYear(), now.getMonth() + 1, 0).toISOString().split("T")[0];
-
-  // Fetch current month's transactions for calculations
-  const { data: monthlyTransactions } = await supabase
-    .from("transactions")
-    .select("*")
-    .eq("user_id", session.user.id)
-    .gte("date", currentMonthStart)
-    .lte("date", currentMonthEnd);
-
-  // Calculate summary data
-  const totalBalance = accounts?.reduce((sum, account) => sum + account.balance, 0) || 0;
-  const totalDebt = accounts?.filter(acc => acc.type === 'credit_card').reduce((sum, account) => sum + account.balance, 0) || 0;
-  
-  // Calculate dynamic monthly data from real transactions
-  const thisMonthExpenses = monthlyTransactions?.filter(tx => 
-    tx.type === 'expense' || tx.type === 'transfer'
-  ).reduce((sum, tx) => sum + tx.amount, 0) || 0;
-  
-  const thisMonthIncome = monthlyTransactions?.filter(tx => 
-    tx.type === 'income' || tx.type === 'salary'
-  ).reduce((sum, tx) => sum + tx.amount, 0) || 0;
-
-  const typeLabels = {
+    const typeLabels = {
     income: "Gelir",
     expense: "Gider",
     transfer: "Transfer",
@@ -258,4 +226,21 @@ export default async function DashboardPage() {
       </div>
     </MainLayout>
   );
+  } catch (error) {
+    console.error('Dashboard error:', error);
+    return (
+      <MainLayout>
+        <div className="flex items-center justify-center min-h-[400px]">
+          <div className="text-center">
+            <h2 className="text-xl font-semibold text-gray-900 dark:text-white mb-2">
+              Bir hata oluştu
+            </h2>
+            <p className="text-gray-600 dark:text-gray-400">
+              Dashboard yüklenirken bir sorun yaşandı. Lütfen sayfayı yenileyin.
+            </p>
+          </div>
+        </div>
+      </MainLayout>
+    );
+  }
 }

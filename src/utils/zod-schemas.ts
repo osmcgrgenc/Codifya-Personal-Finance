@@ -13,11 +13,26 @@ export const registerSchema = loginSchema.extend({
 });
 
 export const accountSchema = z.object({
-  name: z.string().min(1, { message: 'Hesap adı gereklidir.' }),
+  name: z.string()
+    .min(1, { message: 'Hesap adı gereklidir.' })
+    .max(50, { message: 'Hesap adı en fazla 50 karakter olabilir.' })
+    .regex(/^[a-zA-ZğüşıöçĞÜŞİÖÇ0-9\s\-_]+$/, { 
+      message: 'Hesap adı sadece harf, rakam, boşluk, tire ve alt çizgi içerebilir.' 
+    }),
   type: z.enum(['wallet', 'bank', 'credit_card', 'multinet'], {
     message: 'Geçerli bir hesap türü seçiniz.',
   }),
-  balance: z.number().min(0, { message: 'Bakiye 0 veya daha büyük olmalıdır.' }),
+  balance: z.number()
+    .min(-999999999, { message: 'Bakiye çok düşük.' })
+    .max(999999999, { message: 'Bakiye çok yüksek.' })
+    .refine((val) => Number.isFinite(val), { message: 'Geçerli bir bakiye giriniz.' }),
+  currency: z.string()
+    .min(3, { message: 'Para birimi kodu 3 karakter olmalıdır.' })
+    .max(3, { message: 'Para birimi kodu 3 karakter olmalıdır.' })
+    .optional(),
+  description: z.string()
+    .max(200, { message: 'Açıklama en fazla 200 karakter olabilir.' })
+    .optional(),
 });
 
 export const updateAccountSchema = accountSchema.partial();

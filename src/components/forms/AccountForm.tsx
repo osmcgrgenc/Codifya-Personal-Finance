@@ -5,18 +5,13 @@ import { zodResolver } from "@hookform/resolvers/zod";
 import { accountSchema } from "@/utils/zod-schemas";
 import { z } from "zod";
 import { useState } from "react";
-import { supabase } from "@/lib/supabase";
-import { Account, CreateAccountData } from "@/types/account";
 import { useAuth } from "@/hooks/useAuth";
+import { AccountService } from "@/services/accountService";
+import { Account, AccountFormProps, CreateAccountData } from "@/types/account";
 
 export type AccountFormValues = z.infer<typeof accountSchema>;
 
-interface AccountFormProps {
-  account?: Account;
-  onSuccess?: () => void;
-}
-
-export function AccountForm({ account, onSuccess }: AccountFormProps) {
+export function AccountForm({ account, onSuccess, onCancel }: AccountFormProps) {
   const { user } = useAuth();
   const {
     register,
@@ -29,7 +24,15 @@ export function AccountForm({ account, onSuccess }: AccountFormProps) {
       name: account.name,
       type: account.type,
       balance: account.balance,
-    } : undefined,
+      currency: account.currency || 'TRY',
+      description: account.description || '',
+    } : {
+      name: '',
+      type: 'wallet',
+      balance: 0,
+      currency: 'TRY',
+      description: '',
+    },
   });
   const [serverError, setServerError] = useState<string | null>(null);
 
@@ -40,38 +43,44 @@ export function AccountForm({ account, onSuccess }: AccountFormProps) {
       return;
     }
 
-    if (account) {
-      // Update existing account
-      const { error } = await supabase
-        .from("accounts")
-        .update({
+    try {
+      let savedAccount: Account;
+      
+      if (account) {
+        // Update existing account
+        savedAccount = await AccountService.updateAccount(account.id, {
           name: data.name,
           type: data.type,
           balance: data.balance,
-        })
-        .eq("id", account.id)
-        .eq("user_id", user.id);
-      
-      if (error) {
-        setServerError(error.message);
+          currency: data.currency,
+          description: data.description,
+        }, user.id);
       } else {
-        onSuccess?.();
-      }
-    } else {
-      // Create new account
-      const { error } = await supabase
-        .from("accounts")
-        .insert({
+        // Create new account
+        savedAccount = await AccountService.createAccount({
           name: data.name,
           type: data.type,
           balance: data.balance,
           user_id: user.id,
+          currency: data.currency,
+          description: data.description,
         });
+      }
       
-      if (error) {
-        setServerError(error.message);
+      onSuccess?.(savedAccount);
+    } catch (error) {
+      console.error('Account form error:', error);
+      if (error instanceof Error) {
+        // Handle specific error types
+        if (error.message.includes('duplicate')) {
+          setServerError('Bu isimde bir hesap zaten mevcut.');
+        } else if (error.message.includes('permission')) {
+          setServerError('Bu işlem için yetkiniz bulunmuyor.');
+        } else {
+          setServerError(error.message);
+        }
       } else {
-        onSuccess?.();
+        setServerError('Hesap kaydedilirken beklenmeyen bir hata oluştu.');
       }
     }
   };
@@ -85,6 +94,7 @@ export function AccountForm({ account, onSuccess }: AccountFormProps) {
         <input
           id="name"
           type="text"
+          placeholder="Örn: Ana Hesap, Kredi Kartım"
           className="input input-bordered w-full"
           {...register("name")}
         />
@@ -119,6 +129,7 @@ export function AccountForm({ account, onSuccess }: AccountFormProps) {
           id="balance"
           type="number"
           step="0.01"
+          placeholder="0.00"
           className="input input-bordered w-full"
           {...register("balance", { valueAsNumber: true })}
         />
@@ -126,14 +137,72 @@ export function AccountForm({ account, onSuccess }: AccountFormProps) {
           <p className="text-red-500 text-xs mt-1">{errors.balance.message}</p>
         )}
       </div>
-      {serverError && <div className="text-red-600 text-sm">{serverError}</div>}
-      <button
-        type="submit"
-        className="btn btn-primary w-full"
-        disabled={isSubmitting}
-      >
-        {isSubmitting ? "Kaydediliyor..." : account ? "Güncelle" : "Hesap Ekle"}
-      </button>
+      <div>
+        <label htmlFor="currency" className="block text-sm font-medium mb-1">
+          Para Birimi
+        </label>
+        <select
+          id="currency"
+          className="select select-bordered w-full"
+          {...register("currency")}
+        >
+          <option value="TRY">Türk Lirası (TRY)</option>
+          <option value="USD">Amerikan Doları (USD)</option>
+          <option value="EUR">Euro (EUR)</option>
+        </select>
+        {errors.currency && (
+          <p className="text-red-500 text-xs mt-1">{errors.currency.message}</p>
+        )}
+      </div>
+      <div>
+        <label htmlFor="description" className="block text-sm font-medium mb-1">
+          Açıklama
+        </label>
+        <textarea
+          id="description"
+          placeholder="Bu hesap hakkında kısa bir açıklama yazabilirsiniz..."
+          className="textarea textarea-bordered w-full"
+          rows={3}
+          {...register("description")}
+        />
+        {errors.description && (
+          <p className="text-red-500 text-xs mt-1">{errors.description.message}</p>
+        )}
+      </div>
+      {serverError && (
+        <div className="alert alert-error">
+          <svg xmlns="http://www.w3.org/2000/svg" className="stroke-current shrink-0 h-6 w-6" fill="none" viewBox="0 0 24 24">
+            <path strokeLinecap="round" strokeLinejoin="round" strokeWidth="2" d="M10 14l2-2m0 0l2-2m-2 2l-2-2m2 2l2 2m7-2a9 9 0 11-18 0 9 9 0 0118 0z" />
+          </svg>
+          <span>{serverError}</span>
+        </div>
+      )}
+      <div className="flex gap-3">
+        {onCancel && (
+          <button
+            type="button"
+            className="btn btn-outline flex-1"
+            onClick={onCancel}
+            disabled={isSubmitting}
+          >
+            İptal
+          </button>
+        )}
+        <button
+          type="submit"
+          className={`btn btn-primary ${onCancel ? 'flex-1' : 'w-full'}`}
+          disabled={isSubmitting}
+        >
+          {isSubmitting ? (
+            <>
+              <span className="loading loading-spinner loading-sm"></span>
+              Kaydediliyor...
+            </>
+          ) : (
+            account ? "Güncelle" : "Hesap Ekle"
+          )}
+        </button>
+      </div>
     </form>
   );
 }
