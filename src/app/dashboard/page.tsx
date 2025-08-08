@@ -45,181 +45,384 @@ export default async function DashboardPage() {
 
   return (
     <MainLayout>
-      <div className="space-y-6">
-        {/* Top Bar */}
-        <div className="flex flex-col sm:flex-row justify-between items-start sm:items-center gap-4">
-          <div>
-            <h1 className="text-2xl font-bold text-gray-900 dark:text-white">
-              Merhaba, {userName}!
-            </h1>
-            <p className="text-gray-600 dark:text-gray-400">
-              {currentMonth}
-            </p>
-          </div>
-          <div className="flex gap-2">
-            <Link href="/transactions/new" className="btn btn-primary btn-sm">
-              + İşlem Ekle
-            </Link>
-            <Link href="/accounts/new" className="btn btn-outline btn-sm">
-              + Hesap Ekle
-            </Link>
-          </div>
-        </div>
-
-        {/* Summary Cards */}
-        <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-4">
-          <div className="bg-white dark:bg-gray-800 rounded-lg p-6 shadow">
-            <div className="flex items-center justify-between">
-              <div>
-                <p className="text-sm text-gray-600 dark:text-gray-400">Toplam Bakiye</p>
-                <p className="text-2xl font-bold text-green-600">₺{totalBalance.toLocaleString()}</p>
+      <div className="min-h-screen bg-gradient-to-br from-indigo-50 via-white to-cyan-50 dark:from-gray-900 dark:via-gray-800 dark:to-gray-900">
+        <div className="container mx-auto px-4 py-8 max-w-7xl">
+          {/* Welcome Header */}
+          <div className="mb-8">
+            <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-6">
+              <div className="flex items-center gap-4">
+                <div className="w-16 h-16 bg-gradient-to-r from-indigo-600 to-cyan-600 rounded-2xl flex items-center justify-center shadow-lg">
+                  <svg className="w-8 h-8 text-white" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                    <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M3 7v10a2 2 0 002 2h14a2 2 0 002-2V9a2 2 0 00-2-2H5a2 2 0 00-2-2z" />
+                    <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M8 5a2 2 0 012-2h4a2 2 0 012 2v0M8 5a2 2 0 012-2h4a2 2 0 012 2v0" />
+                  </svg>
+                </div>
+                <div>
+                  <h1 className="text-3xl font-bold text-gray-900 dark:text-white">
+                    Merhaba, {userName}! 👋
+                  </h1>
+                  <p className="text-gray-600 dark:text-gray-400 text-lg">
+                    {currentMonth} • Finansal durumunuza genel bakış
+                  </p>
+                </div>
               </div>
-              <div className="text-2xl">💰</div>
-            </div>
-          </div>
-          
-          <div className="bg-white dark:bg-gray-800 rounded-lg p-6 shadow">
-            <div className="flex items-center justify-between">
-              <div>
-                <p className="text-sm text-gray-600 dark:text-gray-400">Toplam Borç</p>
-                <p className="text-2xl font-bold text-red-600">₺{totalDebt.toLocaleString()}</p>
-              </div>
-              <div className="text-2xl">💳</div>
-            </div>
-          </div>
-          
-          <div className="bg-white dark:bg-gray-800 rounded-lg p-6 shadow">
-            <div className="flex items-center justify-between">
-              <div>
-                <p className="text-sm text-gray-600 dark:text-gray-400">Bu Ay Gider</p>
-                <p className="text-2xl font-bold text-orange-600">₺{thisMonthExpenses.toLocaleString()}</p>
-              </div>
-              <div className="text-2xl">📉</div>
-            </div>
-          </div>
-          
-          <div className="bg-white dark:bg-gray-800 rounded-lg p-6 shadow">
-            <div className="flex items-center justify-between">
-              <div>
-                <p className="text-sm text-gray-600 dark:text-gray-400">Bu Ay Gelir</p>
-                <p className="text-2xl font-bold text-green-600">₺{thisMonthIncome.toLocaleString()}</p>
-              </div>
-              <div className="text-2xl">📈</div>
-            </div>
-          </div>
-        </div>
-
-        {/* Quick Actions */}
-        <div className="grid grid-cols-2 md:grid-cols-4 gap-4">
-          <Link href="/transactions/new?type=income" className="btn btn-outline w-full">
-            + Gelir Ekle
-          </Link>
-          <Link href="/transactions/new?type=expense" className="btn btn-outline w-full">
-            + Gider Ekle
-          </Link>
-          <Link href="/transactions/new?type=transfer" className="btn btn-outline w-full">
-            Transfer
-          </Link>
-          <Link href="/accounts/new" className="btn btn-outline w-full">
-            + Hesap Ekle
-          </Link>
-        </div>
-
-        <div className="grid grid-cols-1 lg:grid-cols-2 gap-6">
-          {/* Recent Transactions */}
-          <div className="bg-white dark:bg-gray-800 rounded-lg shadow">
-            <div className="p-6 border-b border-gray-200 dark:border-gray-700">
-              <div className="flex justify-between items-center">
-                <h2 className="text-lg font-semibold text-gray-900 dark:text-white">Son İşlemler</h2>
-                <Link href="/transactions" className="text-sm text-blue-600 hover:underline">
-                  Tümünü Gör
+              
+              <div className="flex gap-3">
+                <Link 
+                  href="/transactions/new" 
+                  className="inline-flex items-center gap-2 bg-gradient-to-r from-indigo-600 to-cyan-600 hover:from-indigo-700 hover:to-cyan-700 text-white px-6 py-3 rounded-xl font-semibold shadow-lg hover:shadow-xl transition-all duration-200 transform hover:scale-105"
+                >
+                  <svg className="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                    <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M12 6v6m0 0v6m0-6h6m-6 0H6" />
+                  </svg>
+                  İşlem Ekle
+                </Link>
+                <Link 
+                  href="/accounts/new" 
+                  className="inline-flex items-center gap-2 bg-white/80 dark:bg-gray-800/80 backdrop-blur-sm border border-gray-200 dark:border-gray-700 hover:bg-gray-50 dark:hover:bg-gray-700 text-gray-700 dark:text-gray-300 px-6 py-3 rounded-xl font-semibold shadow-lg hover:shadow-xl transition-all duration-200"
+                >
+                  <svg className="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                    <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M19 21V5a2 2 0 00-2-2H7a2 2 0 00-2 2v16m14 0h2m-2 0h-5m-9 0H3m2 0h5M9 7h1m-1 4h1m4-4h1m-1 4h1m-5 10v-5a1 1 0 011-1h2a1 1 0 011 1v5m-4 0h4" />
+                  </svg>
+                  Hesap Ekle
                 </Link>
               </div>
             </div>
-            <div className="p-6">
+          </div>
+
+          {/* Financial Overview Cards */}
+          <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-6 mb-8">
+            <div className="group relative bg-white/80 dark:bg-gray-800/80 backdrop-blur-sm rounded-2xl p-6 shadow-lg hover:shadow-xl transition-all duration-300 border border-gray-200/50 dark:border-gray-700/50 hover:border-indigo-300 dark:hover:border-indigo-600">
+              <div className="flex items-center justify-between mb-4">
+                <div className="w-12 h-12 bg-gradient-to-r from-green-500 to-emerald-500 rounded-xl flex items-center justify-center shadow-lg">
+                  <svg className="w-6 h-6 text-white" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                    <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M12 8c-1.657 0-3 .895-3 2s1.343 2 3 2 3 .895 3 2-1.343 2-3 2m0-8c1.11 0 2.08.402 2.599 1M12 8V7m0 1v8m0 0v1m0-1c-1.11 0-2.08-.402-2.599-1" />
+                  </svg>
+                </div>
+                <div className="text-green-500 text-sm font-medium">+2.5%</div>
+              </div>
+              <h3 className="text-gray-600 dark:text-gray-400 text-sm font-medium mb-2">Toplam Bakiye</h3>
+              <p className="text-2xl font-bold text-gray-900 dark:text-white">
+                ₺{totalBalance.toLocaleString()}
+              </p>
+            </div>
+            
+            <div className="group relative bg-white/80 dark:bg-gray-800/80 backdrop-blur-sm rounded-2xl p-6 shadow-lg hover:shadow-xl transition-all duration-300 border border-gray-200/50 dark:border-gray-700/50 hover:border-red-300 dark:hover:border-red-600">
+              <div className="flex items-center justify-between mb-4">
+                <div className="w-12 h-12 bg-gradient-to-r from-red-500 to-pink-500 rounded-xl flex items-center justify-center shadow-lg">
+                  <svg className="w-6 h-6 text-white" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                    <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M9 12l2 2 4-4m6 2a9 9 0 11-18 0 9 9 0 0118 0z" />
+                  </svg>
+                </div>
+                <div className="text-red-500 text-sm font-medium">-1.2%</div>
+              </div>
+              <h3 className="text-gray-600 dark:text-gray-400 text-sm font-medium mb-2">Toplam Borç</h3>
+              <p className="text-2xl font-bold text-gray-900 dark:text-white">
+                ₺{totalDebt.toLocaleString()}
+              </p>
+            </div>
+            
+            <div className="group relative bg-white/80 dark:bg-gray-800/80 backdrop-blur-sm rounded-2xl p-6 shadow-lg hover:shadow-xl transition-all duration-300 border border-gray-200/50 dark:border-gray-700/50 hover:border-orange-300 dark:hover:border-orange-600">
+              <div className="flex items-center justify-between mb-4">
+                <div className="w-12 h-12 bg-gradient-to-r from-orange-500 to-amber-500 rounded-xl flex items-center justify-center shadow-lg">
+                  <svg className="w-6 h-6 text-white" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                    <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M19 14l-7 7m0 0l-7-7m7 7V3" />
+                  </svg>
+                </div>
+                <div className="text-orange-500 text-sm font-medium">+5.8%</div>
+              </div>
+              <h3 className="text-gray-600 dark:text-gray-400 text-sm font-medium mb-2">Aylık Gider</h3>
+              <p className="text-2xl font-bold text-gray-900 dark:text-white">
+                ₺{thisMonthExpenses.toLocaleString()}
+              </p>
+            </div>
+            
+            <div className="group relative bg-white/80 dark:bg-gray-800/80 backdrop-blur-sm rounded-2xl p-6 shadow-lg hover:shadow-xl transition-all duration-300 border border-gray-200/50 dark:border-gray-700/50 hover:border-blue-300 dark:hover:border-blue-600">
+              <div className="flex items-center justify-between mb-4">
+                <div className="w-12 h-12 bg-gradient-to-r from-blue-500 to-cyan-500 rounded-xl flex items-center justify-center shadow-lg">
+                  <svg className="w-6 h-6 text-white" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                    <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M5 10l7-7m0 0l7 7m-7-7v18" />
+                  </svg>
+                </div>
+                <div className="text-blue-500 text-sm font-medium">+12.3%</div>
+              </div>
+              <h3 className="text-gray-600 dark:text-gray-400 text-sm font-medium mb-2">Aylık Gelir</h3>
+              <p className="text-2xl font-bold text-gray-900 dark:text-white">
+                ₺{thisMonthIncome.toLocaleString()}
+              </p>
+            </div>
+          </div>
+
+          {/* Quick Actions */}
+          <div className="mb-8">
+            <h2 className="text-2xl font-bold text-gray-900 dark:text-white mb-6">Hızlı İşlemler</h2>
+            <div className="grid grid-cols-2 md:grid-cols-4 gap-4">
+              <Link 
+                href="/transactions/new" 
+                className="group bg-white/80 dark:bg-gray-800/80 backdrop-blur-sm rounded-2xl p-6 shadow-lg hover:shadow-xl transition-all duration-300 border border-gray-200/50 dark:border-gray-700/50 hover:border-indigo-300 dark:hover:border-indigo-600 hover:scale-105"
+              >
+                <div className="text-center">
+                  <div className="w-16 h-16 bg-gradient-to-r from-indigo-500 to-purple-500 rounded-2xl flex items-center justify-center mx-auto mb-4 shadow-lg group-hover:shadow-xl transition-all duration-300">
+                    <svg className="w-8 h-8 text-white" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                      <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M12 6v6m0 0v6m0-6h6m-6 0H6" />
+                    </svg>
+                  </div>
+                  <h3 className="font-semibold text-gray-900 dark:text-white mb-1">İşlem Ekle</h3>
+                  <p className="text-sm text-gray-600 dark:text-gray-400">Yeni gelir/gider ekle</p>
+                </div>
+              </Link>
+              
+              <Link 
+                href="/accounts/new" 
+                className="group bg-white/80 dark:bg-gray-800/80 backdrop-blur-sm rounded-2xl p-6 shadow-lg hover:shadow-xl transition-all duration-300 border border-gray-200/50 dark:border-gray-700/50 hover:border-green-300 dark:hover:border-green-600 hover:scale-105"
+              >
+                <div className="text-center">
+                  <div className="w-16 h-16 bg-gradient-to-r from-green-500 to-emerald-500 rounded-2xl flex items-center justify-center mx-auto mb-4 shadow-lg group-hover:shadow-xl transition-all duration-300">
+                    <svg className="w-8 h-8 text-white" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                      <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M19 21V5a2 2 0 00-2-2H7a2 2 0 00-2 2v16m14 0h2m-2 0h-5m-9 0H3m2 0h5M9 7h1m-1 4h1m4-4h1m-1 4h1m-5 10v-5a1 1 0 011-1h2a1 1 0 011 1v5m-4 0h4" />
+                    </svg>
+                  </div>
+                  <h3 className="font-semibold text-gray-900 dark:text-white mb-1">Hesap Ekle</h3>
+                  <p className="text-sm text-gray-600 dark:text-gray-400">Yeni banka hesabı</p>
+                </div>
+              </Link>
+              
+              <Link 
+                href="/reminders/new" 
+                className="group bg-white/80 dark:bg-gray-800/80 backdrop-blur-sm rounded-2xl p-6 shadow-lg hover:shadow-xl transition-all duration-300 border border-gray-200/50 dark:border-gray-700/50 hover:border-orange-300 dark:hover:border-orange-600 hover:scale-105"
+              >
+                <div className="text-center">
+                  <div className="w-16 h-16 bg-gradient-to-r from-orange-500 to-red-500 rounded-2xl flex items-center justify-center mx-auto mb-4 shadow-lg group-hover:shadow-xl transition-all duration-300">
+                    <svg className="w-8 h-8 text-white" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                      <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M12 8v4l3 3m6-3a9 9 0 11-18 0 9 9 0 0118 0z" />
+                    </svg>
+                  </div>
+                  <h3 className="font-semibold text-gray-900 dark:text-white mb-1">Hatırlatıcı</h3>
+                  <p className="text-sm text-gray-600 dark:text-gray-400">Ödeme hatırlatıcısı</p>
+                </div>
+              </Link>
+              
+              <Link 
+                href="/reports" 
+                className="group bg-white/80 dark:bg-gray-800/80 backdrop-blur-sm rounded-2xl p-6 shadow-lg hover:shadow-xl transition-all duration-300 border border-gray-200/50 dark:border-gray-700/50 hover:border-blue-300 dark:hover:border-blue-600 hover:scale-105"
+              >
+                <div className="text-center">
+                  <div className="w-16 h-16 bg-gradient-to-r from-blue-500 to-cyan-500 rounded-2xl flex items-center justify-center mx-auto mb-4 shadow-lg group-hover:shadow-xl transition-all duration-300">
+                    <svg className="w-8 h-8 text-white" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                      <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M9 19v-6a2 2 0 00-2-2H5a2 2 0 00-2 2v6a2 2 0 002 2h2a2 2 0 002-2zm0 0V9a2 2 0 012-2h2a2 2 0 012 2v10m-6 0a2 2 0 002 2h2a2 2 0 002-2m0 0V5a2 2 0 012-2h2a2 2 0 012 2v14a2 2 0 01-2 2h-2a2 2 0 01-2-2z" />
+                    </svg>
+                  </div>
+                  <h3 className="font-semibold text-gray-900 dark:text-white mb-1">Raporlar</h3>
+                  <p className="text-sm text-gray-600 dark:text-gray-400">Finansal analiz</p>
+                </div>
+              </Link>
+            </div>
+          </div>
+
+          <div className="grid grid-cols-1 lg:grid-cols-2 gap-8">
+            {/* Recent Transactions */}
+            <div className="bg-white/80 dark:bg-gray-800/80 backdrop-blur-sm rounded-2xl p-6 shadow-lg border border-gray-200/50 dark:border-gray-700/50">
+              <div className="flex justify-between items-center mb-6">
+                <div className="flex items-center gap-3">
+                  <div className="w-10 h-10 bg-gradient-to-r from-indigo-500 to-purple-500 rounded-xl flex items-center justify-center">
+                    <svg className="w-5 h-5 text-white" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                      <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M9 5H7a2 2 0 00-2 2v10a2 2 0 002 2h8a2 2 0 002-2V7a2 2 0 00-2-2h-2M9 5a2 2 0 002 2h2a2 2 0 002-2M9 5a2 2 0 012-2h2a2 2 0 012 2" />
+                    </svg>
+                  </div>
+                  <h2 className="text-xl font-bold text-gray-900 dark:text-white">Son İşlemler</h2>
+                </div>
+                <Link 
+                  href="/transactions" 
+                  className="text-indigo-600 dark:text-indigo-400 hover:text-indigo-700 dark:hover:text-indigo-300 font-medium text-sm transition-colors duration-200"
+                >
+                  Tümünü Gör →
+                </Link>
+              </div>
+              
               {recentTransactions && recentTransactions.length > 0 ? (
-                <div className="space-y-4">
+                <div className="space-y-3">
                   {recentTransactions.map((tx) => (
-                    <div key={tx.id} className="flex justify-between items-center py-2 border-b border-gray-100 dark:border-gray-700 last:border-b-0">
-                      <div className="flex-1">
-                        <div className="font-medium text-gray-900 dark:text-white">
-                          {tx.description || typeLabels[tx.type as keyof typeof typeLabels]}
+                    <div key={tx.id} className="group flex justify-between items-center p-4 bg-gray-50/50 dark:bg-gray-700/50 rounded-xl hover:bg-gray-100/50 dark:hover:bg-gray-600/50 transition-all duration-200">
+                      <div className="flex items-center gap-3">
+                        <div className={`w-10 h-10 rounded-xl flex items-center justify-center ${
+                          tx.type === 'income' || tx.type === 'salary'
+                            ? 'bg-green-100 dark:bg-green-900/30' 
+                            : tx.type === 'expense'
+                            ? 'bg-red-100 dark:bg-red-900/30'
+                            : 'bg-blue-100 dark:bg-blue-900/30'
+                        }`}>
+                          <svg className={`w-5 h-5 ${
+                            tx.type === 'income' || tx.type === 'salary'
+                              ? 'text-green-600 dark:text-green-400' 
+                              : tx.type === 'expense'
+                              ? 'text-red-600 dark:text-red-400'
+                              : 'text-blue-600 dark:text-blue-400'
+                          }`} fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                            {tx.type === 'income' || tx.type === 'salary' ? (
+                              <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M5 10l7-7m0 0l7 7m-7-7v18" />
+                            ) : tx.type === 'expense' ? (
+                              <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M19 14l-7 7m0 0l-7-7m7 7V3" />
+                            ) : (
+                              <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M8 7h12m0 0l-4-4m4 4l-4 4m0 6H4m0 0l4 4m-4-4l4-4" />
+                            )}
+                          </svg>
                         </div>
-                        <div className="text-sm text-gray-600 dark:text-gray-400">
-                          {tx.date.split("T")[0]}
+                        <div>
+                          <p className="font-medium text-gray-900 dark:text-white">
+                            {tx.description || typeLabels[tx.type as keyof typeof typeLabels]}
+                          </p>
+                          <p className="text-sm text-gray-500 dark:text-gray-400">
+                            {tx.date.split("T")[0]}
+                          </p>
                         </div>
                       </div>
-                      <div className={`font-semibold ${tx.type === 'income' || tx.type === 'salary' ? 'text-green-600' : 'text-red-600'}`}>
-                        {tx.type === 'income' || tx.type === 'salary' ? '+' : '-'}₺{tx.amount.toLocaleString()}
+                      <div className={`font-bold ${
+                        tx.type === 'income' || tx.type === 'salary'
+                          ? 'text-green-600 dark:text-green-400' 
+                          : tx.type === 'expense'
+                          ? 'text-red-600 dark:text-red-400'
+                          : 'text-blue-600 dark:text-blue-400'
+                      }`}>
+                        {tx.type === 'income' || tx.type === 'salary' ? '+' : tx.type === 'expense' ? '-' : ''}
+                        ₺{tx.amount.toLocaleString()}
                       </div>
                     </div>
                   ))}
                 </div>
               ) : (
-                <div className="text-center py-8 text-gray-500">
-                  Henüz işlem yok
+                <div className="text-center py-12">
+                  <div className="w-16 h-16 bg-gray-100 dark:bg-gray-700 rounded-2xl flex items-center justify-center mx-auto mb-4">
+                    <svg className="w-8 h-8 text-gray-400" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                      <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M9 5H7a2 2 0 00-2 2v10a2 2 0 002 2h8a2 2 0 002-2V7a2 2 0 00-2-2h-2M9 5a2 2 0 002 2h2a2 2 0 002-2M9 5a2 2 0 012-2h2a2 2 0 012 2" />
+                    </svg>
+                  </div>
+                  <p className="text-gray-500 dark:text-gray-400 mb-4">Henüz işlem yok</p>
+                  <Link 
+                    href="/transactions/new" 
+                    className="inline-flex items-center gap-2 bg-gradient-to-r from-indigo-600 to-purple-600 hover:from-indigo-700 hover:to-purple-700 text-white px-4 py-2 rounded-xl font-medium shadow-lg hover:shadow-xl transition-all duration-200"
+                  >
+                    İlk İşleminizi Ekleyin
+                  </Link>
                 </div>
               )}
             </div>
-          </div>
 
-          {/* Reminders */}
-          <div className="bg-white dark:bg-gray-800 rounded-lg shadow">
-            <div className="p-6 border-b border-gray-200 dark:border-gray-700">
-              <div className="flex justify-between items-center">
-                <h2 className="text-lg font-semibold text-gray-900 dark:text-white">Yaklaşan Hatırlatmalar</h2>
-                <Link href="/reminders" className="text-sm text-blue-600 hover:underline">
-                  Tümünü Gör
+            {/* Upcoming Reminders */}
+            <div className="bg-white/80 dark:bg-gray-800/80 backdrop-blur-sm rounded-2xl p-6 shadow-lg border border-gray-200/50 dark:border-gray-700/50">
+              <div className="flex justify-between items-center mb-6">
+                <div className="flex items-center gap-3">
+                  <div className="w-10 h-10 bg-gradient-to-r from-orange-500 to-red-500 rounded-xl flex items-center justify-center">
+                    <svg className="w-5 h-5 text-white" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                      <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M12 8v4l3 3m6-3a9 9 0 11-18 0 9 9 0 0118 0z" />
+                    </svg>
+                  </div>
+                  <h2 className="text-xl font-bold text-gray-900 dark:text-white">Yaklaşan Hatırlatıcılar</h2>
+                </div>
+                <Link 
+                  href="/reminders" 
+                  className="text-orange-600 dark:text-orange-400 hover:text-orange-700 dark:hover:text-orange-300 font-medium text-sm transition-colors duration-200"
+                >
+                  Tümünü Gör →
                 </Link>
               </div>
-            </div>
-            <div className="p-6">
+              
               {upcomingReminders && upcomingReminders.length > 0 ? (
-                <div className="space-y-4">
+                <div className="space-y-3">
                   {upcomingReminders.map((reminder) => (
-                    <div key={reminder.id} className="border border-gray-200 dark:border-gray-700 rounded-lg p-4">
-                      <div className="flex justify-between items-start mb-2">
-                        <h3 className="font-semibold text-gray-900 dark:text-white">{reminder.title}</h3>
+                    <div key={reminder.id} className="group flex justify-between items-center p-4 bg-gray-50/50 dark:bg-gray-700/50 rounded-xl hover:bg-gray-100/50 dark:hover:bg-gray-600/50 transition-all duration-200">
+                      <div className="flex items-center gap-3">
+                        <div className="w-10 h-10 bg-orange-100 dark:bg-orange-900/30 rounded-xl flex items-center justify-center">
+                          <svg className="w-5 h-5 text-orange-600 dark:text-orange-400" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                            <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M15 17h5l-5 5v-5zM9 12l2 2 4-4m6 2a9 9 0 11-18 0 9 9 0 0118 0z" />
+                          </svg>
+                        </div>
+                        <div>
+                          <p className="font-medium text-gray-900 dark:text-white">{reminder.title}</p>
+                          <p className="text-sm text-gray-500 dark:text-gray-400">
+                            Vade: {reminder.due_date.split("T")[0]}
+                          </p>
+                          {reminder.recurring && (
+                            <span className="text-xs bg-blue-100 dark:bg-blue-900 text-blue-800 dark:text-blue-200 px-2 py-1 rounded mt-1 inline-block">
+                              Tekrarlayan
+                            </span>
+                          )}
+                        </div>
+                      </div>
+                      <div className="text-right">
+                        <div className="font-bold text-orange-600 dark:text-orange-400">
+                          ₺{reminder.amount.toLocaleString()}
+                        </div>
                         <span className="text-xs bg-gray-100 dark:bg-gray-700 px-2 py-1 rounded">
                           {reminderTypeLabels[reminder.type as keyof typeof reminderTypeLabels]}
                         </span>
                       </div>
-                      <div className="text-lg font-bold text-gray-900 dark:text-white mb-2">
-                        ₺{reminder.amount.toLocaleString()}
-                      </div>
-                      <div className="text-sm text-gray-600 dark:text-gray-400">
-                        Vade: {reminder.due_date.split("T")[0]}
-                      </div>
-                      {reminder.recurring && (
-                        <div className="text-xs bg-blue-100 dark:bg-blue-900 text-blue-800 dark:text-blue-200 px-2 py-1 rounded mt-2 inline-block">
-                          Tekrarlayan
-                        </div>
-                      )}
                     </div>
                   ))}
                 </div>
               ) : (
-                <div className="text-center py-8 text-gray-500">
-                  Yaklaşan hatırlatma yok
+                <div className="text-center py-12">
+                  <div className="w-16 h-16 bg-gray-100 dark:bg-gray-700 rounded-2xl flex items-center justify-center mx-auto mb-4">
+                    <svg className="w-8 h-8 text-gray-400" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                      <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M12 8v4l3 3m6-3a9 9 0 11-18 0 9 9 0 0118 0z" />
+                    </svg>
+                  </div>
+                  <p className="text-gray-500 dark:text-gray-400 mb-4">Yaklaşan hatırlatma yok</p>
+                  <Link 
+                    href="/reminders/new" 
+                    className="inline-flex items-center gap-2 bg-gradient-to-r from-orange-600 to-red-600 hover:from-orange-700 hover:to-red-700 text-white px-4 py-2 rounded-xl font-medium shadow-lg hover:shadow-xl transition-all duration-200"
+                  >
+                    Hatırlatıcı Ekleyin
+                  </Link>
                 </div>
               )}
             </div>
           </div>
-        </div>
 
-        {/* Optional: Charts Section */}
-        <div className="grid grid-cols-1 lg:grid-cols-2 gap-6">
-          <div className="bg-white dark:bg-gray-800 rounded-lg shadow p-6">
-            <h3 className="text-lg font-semibold text-gray-900 dark:text-white mb-4">Aylık Gider Grafiği</h3>
-            <div className="h-64 bg-gray-100 dark:bg-gray-700 rounded flex items-center justify-center">
-              <p className="text-gray-500">Grafik yakında eklenecek</p>
+          {/* Charts Section */}
+          <div className="grid grid-cols-1 lg:grid-cols-2 gap-8 mt-8">
+            <div className="bg-white/80 dark:bg-gray-800/80 backdrop-blur-sm rounded-2xl p-6 shadow-lg border border-gray-200/50 dark:border-gray-700/50">
+              <div className="flex items-center gap-3 mb-6">
+                <div className="w-10 h-10 bg-gradient-to-r from-blue-500 to-cyan-500 rounded-xl flex items-center justify-center">
+                  <svg className="w-5 h-5 text-white" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                    <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M9 19v-6a2 2 0 00-2-2H5a2 2 0 00-2 2v6a2 2 0 002 2h2a2 2 0 002-2zm0 0V9a2 2 0 012-2h2a2 2 0 012 2v10m-6 0a2 2 0 002 2h2a2 2 0 002-2m0 0V5a2 2 0 012-2h2a2 2 0 012 2v14a2 2 0 01-2 2h-2a2 2 0 01-2-2z" />
+                  </svg>
+                </div>
+                <h2 className="text-xl font-bold text-gray-900 dark:text-white">Aylık Trend</h2>
+              </div>
+              <div className="h-64 bg-gradient-to-br from-blue-50 to-cyan-50 dark:from-blue-900/20 dark:to-cyan-900/20 rounded-xl flex items-center justify-center border border-blue-200/50 dark:border-blue-700/50">
+                <div className="text-center">
+                  <div className="w-16 h-16 bg-blue-100 dark:bg-blue-800/50 rounded-2xl flex items-center justify-center mx-auto mb-4">
+                    <svg className="w-8 h-8 text-blue-600 dark:text-blue-400" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                      <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M7 12l3-3 3 3 4-4" />
+                    </svg>
+                  </div>
+                  <p className="text-gray-600 dark:text-gray-400 font-medium">Grafik yakında eklenecek</p>
+                  <p className="text-sm text-gray-500 dark:text-gray-500 mt-1">Gelir/gider trendlerinizi görün</p>
+                </div>
+              </div>
             </div>
-          </div>
-          
-          <div className="bg-white dark:bg-gray-800 rounded-lg shadow p-6">
-            <h3 className="text-lg font-semibold text-gray-900 dark:text-white mb-4">Kategori Dağılımı</h3>
-            <div className="h-64 bg-gray-100 dark:bg-gray-700 rounded flex items-center justify-center">
-              <p className="text-gray-500">Pasta grafik yakında eklenecek</p>
+            
+            <div className="bg-white/80 dark:bg-gray-800/80 backdrop-blur-sm rounded-2xl p-6 shadow-lg border border-gray-200/50 dark:border-gray-700/50">
+              <div className="flex items-center gap-3 mb-6">
+                <div className="w-10 h-10 bg-gradient-to-r from-purple-500 to-pink-500 rounded-xl flex items-center justify-center">
+                  <svg className="w-5 h-5 text-white" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                    <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M11 3.055A9.001 9.001 0 1020.945 13H11V3.055z" />
+                    <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M20.488 9H15V3.512A9.025 9.025 0 0120.488 9z" />
+                  </svg>
+                </div>
+                <h2 className="text-xl font-bold text-gray-900 dark:text-white">Kategori Dağılımı</h2>
+              </div>
+              <div className="h-64 bg-gradient-to-br from-purple-50 to-pink-50 dark:from-purple-900/20 dark:to-pink-900/20 rounded-xl flex items-center justify-center border border-purple-200/50 dark:border-purple-700/50">
+                <div className="text-center">
+                  <div className="w-16 h-16 bg-purple-100 dark:bg-purple-800/50 rounded-2xl flex items-center justify-center mx-auto mb-4">
+                    <svg className="w-8 h-8 text-purple-600 dark:text-purple-400" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                      <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M11 3.055A9.001 9.001 0 1020.945 13H11V3.055z" />
+                    </svg>
+                  </div>
+                  <p className="text-gray-600 dark:text-gray-400 font-medium">Grafik yakında eklenecek</p>
+                  <p className="text-sm text-gray-500 dark:text-gray-500 mt-1">Harcama kategorilerinizi analiz edin</p>
+                </div>
+              </div>
             </div>
           </div>
         </div>

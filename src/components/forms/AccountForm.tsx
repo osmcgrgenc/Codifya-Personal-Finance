@@ -54,7 +54,7 @@ export function AccountForm({ account, onSuccess, onCancel }: AccountFormProps) 
           balance: data.balance,
           currency: data.currency,
           description: data.description,
-        }, user.id);
+        });
       } else {
         // Create new account
         savedAccount = await AccountService.createAccount({

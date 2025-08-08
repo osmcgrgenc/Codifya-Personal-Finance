@@ -17,7 +17,7 @@ export async function getUser() {
 export async function getSession() {
   const supabase = await getSupabaseServerClient();
   const { data: { user } } = await supabase.auth.getUser();
-  
+  console.log({user});
   if (!user) {
     return null;
   }
