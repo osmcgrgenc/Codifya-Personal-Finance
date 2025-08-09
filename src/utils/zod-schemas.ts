@@ -76,3 +76,73 @@ export const reminderSchema = z.object({
 export const createReminderSchema = reminderSchema;
 
 export const updateReminderSchema = reminderSchema.partial().omit({ user_id: true });
+
+// Recurring Transaction Schemas
+export const recurringTransactionSchema = z.object({
+  title: z.string()
+    .min(1, { message: 'Başlık gereklidir.' })
+    .max(100, { message: 'Başlık en fazla 100 karakter olabilir.' })
+    .regex(/^[a-zA-ZğüşıöçĞÜŞİÖÇ0-9\s\-_.,!?]+$/, { 
+      message: 'Başlık sadece harf, rakam, boşluk ve temel noktalama işaretleri içerebilir.' 
+    }),
+  amount: z.number()
+    .min(0.01, { message: 'Tutar 0.01 den büyük olmalıdır.' })
+    .max(999999999, { message: 'Tutar çok yüksek.' })
+    .refine((val) => Number.isFinite(val), { message: 'Geçerli bir tutar giriniz.' }),
+  start_date: z.string()
+    .min(1, { message: 'Başlangıç tarihi gereklidir.' })
+    .refine((date) => {
+      const parsedDate = new Date(date);
+      return !isNaN(parsedDate.getTime());
+    }, { message: 'Geçerli bir başlangıç tarihi giriniz.' }),
+  end_date: z.string()
+    .optional()
+    .refine((date) => {
+      if (!date) return true;
+      const parsedDate = new Date(date);
+      return !isNaN(parsedDate.getTime());
+    }, { message: 'Geçerli bir bitiş tarihi giriniz.' }),
+  frequency: z.enum(['DAILY', 'WEEKLY', 'MONTHLY', 'YEARLY'], {
+    message: 'Geçerli bir tekrar sıklığı seçiniz.',
+  }),
+  type: z.enum(['INCOME', 'EXPENSE', 'SUBSCRIPTION', 'LOAN_PAYMENT', 'SALARY'], {
+    message: 'Geçerli bir işlem türü seçiniz.',
+  }),
+  category: z.string()
+    .max(50, { message: 'Kategori en fazla 50 karakter olabilir.' })
+    .optional(),
+  description: z.string()
+    .max(200, { message: 'Açıklama en fazla 200 karakter olabilir.' })
+    .optional(),
+  account_id: z.string()
+    .min(1, { message: 'Hesap seçimi zorunludur.' }),
+  user_id: z.string()
+    .min(1, { message: 'Kullanıcı ID gereklidir.' }),
+}).refine((data) => {
+  if (data.end_date && data.start_date) {
+    const startDate = new Date(data.start_date);
+    const endDate = new Date(data.end_date);
+    return endDate > startDate;
+  }
+  return true;
+}, {
+  message: 'Bitiş tarihi başlangıç tarihinden sonra olmalıdır.',
+  path: ['end_date'],
+});
+
+export const createRecurringTransactionSchema = recurringTransactionSchema;
+
+export const updateRecurringTransactionSchema = recurringTransactionSchema
+  .partial()
+  .omit({ user_id: true })
+  .refine((data) => {
+    if (data.end_date && data.start_date) {
+      const startDate = new Date(data.start_date);
+      const endDate = new Date(data.end_date);
+      return endDate > startDate;
+    }
+    return true;
+  }, {
+    message: 'Bitiş tarihi başlangıç tarihinden sonra olmalıdır.',
+    path: ['end_date'],
+  });

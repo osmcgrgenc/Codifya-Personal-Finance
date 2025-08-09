@@ -4,6 +4,7 @@ import { MainLayout } from "@/components/layout/MainLayout";
 import { AccountService } from "@/services/accountService";
 import { TransactionService } from "@/services/transactionService";
 import { ReminderService } from "@/services/reminderService";
+import { RecurringTransactionService } from "@/services/recurringTransactionService";
 import Link from "next/link";
 
 export default async function DashboardPage() {
@@ -14,18 +15,29 @@ export default async function DashboardPage() {
 
   try {
     // Use services instead of direct Supabase calls (Dependency Inversion Principle)
-    const [accounts, recentTransactions, upcomingReminders, monthlyTransactions] = await Promise.all([
-      AccountService.getUserAccounts(session.user.id),
-      TransactionService.getRecentTransactions(session.user.id, 5),
-      ReminderService.getUpcomingReminders(session.user.id, 5),
-      TransactionService.getCurrentMonthTransactions(session.user.id)
-    ]);
+    const [accounts, recentTransactions, upcomingReminders, monthlyTransactions, recurringTransactions] = await Promise.all([
+       AccountService.getUserAccounts(session.user.id),
+       TransactionService.getRecentTransactions(session.user.id, 5),
+       ReminderService.getUpcomingReminders(session.user.id, 5),
+       TransactionService.getCurrentMonthTransactions(session.user.id),
+       RecurringTransactionService.getRecurringTransactions(session.user.id)
+     ]);
 
     // Calculate metrics using service methods
      const totalBalance = AccountService.calculateTotalBalance(accounts);
       const totalDebt = AccountService.calculateTotalDebt(accounts);
       const thisMonthExpenses = TransactionService.calculateMonthlyExpenses(monthlyTransactions);
       const thisMonthIncome = TransactionService.calculateMonthlyIncome(monthlyTransactions);
+     
+     // Calculate recurring transaction stats
+     const activeRecurringTransactions = recurringTransactions.filter(rt => rt.is_active);
+     const upcomingRecurringTransactions = activeRecurringTransactions.filter(rt => {
+       const today = new Date();
+       const nextExecution = new Date(rt.next_execution_date);
+       const diffTime = nextExecution.getTime() - today.getTime();
+       const diffDays = Math.ceil(diffTime / (1000 * 60 * 60 * 24));
+       return diffDays <= 7 && diffDays >= 0;
+     }).slice(0, 5);
 
     const typeLabels = {
     income: "Gelir",
@@ -203,6 +215,21 @@ export default async function DashboardPage() {
               </Link>
               
               <Link 
+                href="/recurring-transactions/new" 
+                className="group bg-white/80 dark:bg-gray-800/80 backdrop-blur-sm rounded-2xl p-6 shadow-lg hover:shadow-xl transition-all duration-300 border border-gray-200/50 dark:border-gray-700/50 hover:border-purple-300 dark:hover:border-purple-600 hover:scale-105"
+              >
+                <div className="text-center">
+                  <div className="w-16 h-16 bg-gradient-to-r from-purple-500 to-indigo-500 rounded-2xl flex items-center justify-center mx-auto mb-4 shadow-lg group-hover:shadow-xl transition-all duration-300">
+                    <svg className="w-8 h-8 text-white" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                      <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M4 4v5h.582m15.356 2A8.001 8.001 0 004.582 9m0 0H9m11 11v-5h-.581m0 0a8.003 8.003 0 01-15.357-2m15.357 2H15" />
+                    </svg>
+                  </div>
+                  <h3 className="font-semibold text-gray-900 dark:text-white mb-1">Tekrarlayan İşlem</h3>
+                  <p className="text-sm text-gray-600 dark:text-gray-400">Otomatik işlemler</p>
+                </div>
+              </Link>
+              
+              <Link 
                 href="/reports" 
                 className="group bg-white/80 dark:bg-gray-800/80 backdrop-blur-sm rounded-2xl p-6 shadow-lg hover:shadow-xl transition-all duration-300 border border-gray-200/50 dark:border-gray-700/50 hover:border-blue-300 dark:hover:border-blue-600 hover:scale-105"
               >
@@ -219,7 +246,7 @@ export default async function DashboardPage() {
             </div>
           </div>
 
-          <div className="grid grid-cols-1 lg:grid-cols-2 gap-8">
+          <div className="grid grid-cols-1 lg:grid-cols-3 gap-8">
             {/* Recent Transactions */}
             <div className="bg-white/80 dark:bg-gray-800/80 backdrop-blur-sm rounded-2xl p-6 shadow-lg border border-gray-200/50 dark:border-gray-700/50">
               <div className="flex justify-between items-center mb-6">
@@ -372,6 +399,96 @@ export default async function DashboardPage() {
                     className="inline-flex items-center gap-2 bg-gradient-to-r from-orange-600 to-red-600 hover:from-orange-700 hover:to-red-700 text-white px-4 py-2 rounded-xl font-medium shadow-lg hover:shadow-xl transition-all duration-200"
                   >
                     Hatırlatıcı Ekleyin
+                  </Link>
+                </div>
+              )}
+            </div>
+
+            {/* Upcoming Recurring Transactions */}
+            <div className="bg-white/80 dark:bg-gray-800/80 backdrop-blur-sm rounded-2xl p-6 shadow-lg border border-gray-200/50 dark:border-gray-700/50">
+              <div className="flex justify-between items-center mb-6">
+                <div className="flex items-center gap-3">
+                  <div className="w-10 h-10 bg-gradient-to-r from-purple-500 to-indigo-500 rounded-xl flex items-center justify-center">
+                    <svg className="w-5 h-5 text-white" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                      <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M4 4v5h.582m15.356 2A8.001 8.001 0 004.582 9m0 0H9m11 11v-5h-.581m0 0a8.003 8.003 0 01-15.357-2m15.357 2H15" />
+                    </svg>
+                  </div>
+                  <h2 className="text-xl font-bold text-gray-900 dark:text-white">Yaklaşan Tekrarlayan İşlemler</h2>
+                </div>
+                <Link 
+                  href="/recurring-transactions" 
+                  className="text-purple-600 dark:text-purple-400 hover:text-purple-700 dark:hover:text-purple-300 font-medium text-sm transition-colors duration-200"
+                >
+                  Tümünü Gör →
+                </Link>
+              </div>
+              
+              {upcomingRecurringTransactions && upcomingRecurringTransactions.length > 0 ? (
+                <div className="space-y-3">
+                  {upcomingRecurringTransactions.map((rt) => (
+                    <div key={rt.id} className="group flex justify-between items-center p-4 bg-gray-50/50 dark:bg-gray-700/50 rounded-xl hover:bg-gray-100/50 dark:hover:bg-gray-600/50 transition-all duration-200">
+                      <div className="flex items-center gap-3">
+                        <div className={`w-10 h-10 rounded-xl flex items-center justify-center ${
+                          rt.type === 'INCOME' || rt.type === 'SALARY'
+                            ? 'bg-green-100 dark:bg-green-900/30' 
+                            : 'bg-red-100 dark:bg-red-900/30'
+                        }`}>
+                          <svg className={`w-5 h-5 ${
+                            rt.type === 'INCOME' || rt.type === 'SALARY'
+                              ? 'text-green-600 dark:text-green-400' 
+                              : 'text-red-600 dark:text-red-400'
+                          }`} fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                            {rt.type === 'INCOME' || rt.type === 'SALARY' ? (
+                              <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M5 10l7-7m0 0l7 7m-7-7v18" />
+                            ) : (
+                              <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M19 14l-7 7m0 0l-7-7m7 7V3" />
+                            )}
+                          </svg>
+                        </div>
+                        <div>
+                          <p className="font-medium text-gray-900 dark:text-white">{rt.title}</p>
+                          <p className="text-sm text-gray-500 dark:text-gray-400">
+                            Sonraki: {rt.next_execution_date.split("T")[0]}
+                          </p>
+                          <span className="text-xs bg-purple-100 dark:bg-purple-900 text-purple-800 dark:text-purple-200 px-2 py-1 rounded mt-1 inline-block">
+                            {rt.frequency === 'DAILY' ? 'Günlük' : 
+                             rt.frequency === 'WEEKLY' ? 'Haftalık' : 
+                             rt.frequency === 'MONTHLY' ? 'Aylık' : 'Yıllık'}
+                          </span>
+                        </div>
+                      </div>
+                      <div className="text-right">
+                        <div className={`font-bold ${
+                          rt.type === 'INCOME' || rt.type === 'SALARY'
+                            ? 'text-green-600 dark:text-green-400' 
+                            : 'text-red-600 dark:text-red-400'
+                        }`}>
+                          {rt.type === 'INCOME' || rt.type === 'SALARY' ? '+' : '-'}
+                          ₺{rt.amount.toLocaleString()}
+                        </div>
+                        <span className="text-xs bg-gray-100 dark:bg-gray-700 px-2 py-1 rounded">
+                          {rt.type === 'SALARY' ? 'Maaş' :
+                           rt.type === 'INCOME' ? 'Gelir' :
+                           rt.type === 'EXPENSE' ? 'Gider' :
+                           rt.type === 'SUBSCRIPTION' ? 'Abonelik' : 'Kredi Ödemesi'}
+                        </span>
+                      </div>
+                    </div>
+                  ))}
+                </div>
+              ) : (
+                <div className="text-center py-12">
+                  <div className="w-16 h-16 bg-gray-100 dark:bg-gray-700 rounded-2xl flex items-center justify-center mx-auto mb-4">
+                    <svg className="w-8 h-8 text-gray-400" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                      <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M4 4v5h.582m15.356 2A8.001 8.001 0 004.582 9m0 0H9m11 11v-5h-.581m0 0a8.003 8.003 0 01-15.357-2m15.357 2H15" />
+                    </svg>
+                  </div>
+                  <p className="text-gray-500 dark:text-gray-400 mb-4">Yaklaşan tekrarlayan işlem yok</p>
+                  <Link 
+                    href="/recurring-transactions/new" 
+                    className="inline-flex items-center gap-2 bg-gradient-to-r from-purple-600 to-indigo-600 hover:from-purple-700 hover:to-indigo-700 text-white px-4 py-2 rounded-xl font-medium shadow-lg hover:shadow-xl transition-all duration-200"
+                  >
+                    İlk Tekrarlayan İşleminizi Ekleyin
                   </Link>
                 </div>
               )}
